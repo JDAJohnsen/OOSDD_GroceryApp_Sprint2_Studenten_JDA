@@ -7,16 +7,26 @@ namespace Grocery.Core.Services
     public class AuthService : IAuthService
     {
         private readonly IClientService _clientService;
+
         public AuthService(IClientService clientService)
         {
             _clientService = clientService;
         }
+
         public Client? Login(string email, string password)
         {
-            //Vraag de klantgegevens [Client] op die je zoekt met het opgegeven emailadres
-            //Als je een klant gevonden hebt controleer dan of het password matcht --> PasswordHelper.VerifyPassword(password, passwordFromClient)
-            //Als alles klopt dan klantgegveens teruggeven, anders null
-            return null;
+            // 1. Haal de client op met dit e-mailadres
+            var client = _clientService.Get(email);
+
+            if (client == null)
+                return null;
+
+            // 2. Controleer het wachtwoord met de helper
+            bool isValid = PasswordHelper.VerifyPassword(password, client.Password);
+
+            // 3. Als correct, return client, anders null
+            return isValid ? client : null;
         }
     }
 }
+
